@@ -116,6 +116,23 @@
           "end": "$",
           "patterns": [
             {
+              "name": "meta.macro.definition.apl",
+              "begin": "\\b(define)[ \\t]+([A-Za-z_]\\w*)(\\()",
+              "beginCaptures": {
+                "1": { "name": "keyword.control.directive.apl" },
+                "2": { "name": "entity.name.function.preprocessor.apl" },
+                "3": { "name": "punctuation.section.parameters.begin.apl" }
+              },
+              "end": "(\\))|$",
+              "endCaptures": {
+                "1": { "name": "punctuation.section.parameters.end.apl" }
+              },
+              "patterns": [
+                { "name": "variable.parameter.apl", "match": "\\b[A-Za-z_]\\w*\\b" },
+                { "name": "punctuation.separator.parameter.apl", "match": "," }
+              ]
+            },
+            {
               "name": "meta.include.apl",
               "match": "\\b(include)(\\s*)(<)([^>\\r\\n]*)(>)?",
               "captures": {
