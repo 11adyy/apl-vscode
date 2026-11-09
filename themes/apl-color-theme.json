@@ -6,6 +6,14 @@
   "tokenColors": [
     {
       "scope": [
+        "variable.language.preprocessor.apl"
+      ],
+      "settings": {
+        "foreground": "#4FC1FF"
+      }
+    },
+    {
+      "scope": [
         "keyword.control.apl"
       ],
       "settings": {
