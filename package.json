@@ -3,7 +3,7 @@
   "displayName": "APL - VSCode language support and simple static analysis",
   "description": "VS Code extension for APL",
   "icon": "./apl.png",
-  "version": "0.3.0",
+  "version": "4.0.0",
   "publisher": "11adyy",
   "engines": {
     "vscode": "^1.80.0"
