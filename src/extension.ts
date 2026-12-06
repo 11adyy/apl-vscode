@@ -38,15 +38,17 @@ function parseMakefileVars(makefilePath: string): Map<string, string> {
   return new Map<string, string>();
 }
 
-function findTestsDirUpwards(startPath?: string): string | undefined {
+function findTestRunnerUpwards(startPath?: string): string | undefined {
   if (!startPath) return undefined;
   let dir = fs.existsSync(startPath) && fs.statSync(startPath).isDirectory()
     ? startPath
     : path.dirname(startPath);
 
   while (true) {
-    const candidate = path.join(dir, "tests", "module_testing.py");
-    if (fs.existsSync(candidate)) return path.join(dir, "tests");
+    for (const filename of ["test_compiler_in_general.py", "module_testing.py"]) {
+      const candidate = path.join(dir, "tests", filename);
+      if (fs.existsSync(candidate)) return candidate;
+    }
 
     const parent = path.dirname(dir);
     if (parent === dir) return undefined;
@@ -158,9 +160,9 @@ async function runModuleTest(resource?: vscode.Uri): Promise<void> {
     return;
   }
 
-  const testsDir = findTestsDirUpwards(uri.fsPath);
-  if (!testsDir) {
-    void vscode.window.showErrorMessage("Could not find tests/module_testing.py above the selected file.");
+  const testRunner = findTestRunnerUpwards(uri.fsPath);
+  if (!testRunner) {
+    void vscode.window.showErrorMessage("Could not find an APL test runner above the selected file.");
     return;
   }
 
@@ -176,8 +178,8 @@ async function runModuleTest(resource?: vscode.Uri): Promise<void> {
   const workspaceFolder = vscode.workspace.getWorkspaceFolder(uri);
   const execution = new vscode.ShellExecution(
     "python3",
-    ["module_testing.py", "--path", uri.fsPath],
-    { cwd: testsDir }
+    [path.basename(testRunner), "--path", uri.fsPath],
+    { cwd: path.dirname(testRunner) }
   );
 
   const task = new vscode.Task(
