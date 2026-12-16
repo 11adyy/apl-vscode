@@ -232,6 +232,10 @@ async function runModuleTest(resource?: vscode.Uri): Promise<void> {
   }
 }
 
+function shellQuote(value: string): string {
+  return `'${value.replace(/'/g, "'\\''")}'`;
+}
+
 async function runCsaModuleTest(resource?: vscode.Uri): Promise<void> {
   const uri = resource ?? vscode.window.activeTextEditor?.document.uri;
   if (!uri || uri.scheme !== "file") {
@@ -250,12 +254,20 @@ async function runCsaModuleTest(resource?: vscode.Uri): Promise<void> {
     return;
   }
 
+  const projectRoot = path.dirname(testsDir);
+  if (!fs.existsSync(path.join(projectRoot, "Makefile"))) {
+    void vscode.window.showErrorMessage("Could not find Makefile above the selected CSA test.");
+    return;
+  }
+
   const workspaceFolder = vscode.workspace.getWorkspaceFolder(uri);
-  const execution = new vscode.ShellExecution(
+  const testCommand = [
     "python3",
-    ["csa_tests/run_csa_tests.py", "--test-file", uri.fsPath],
-    { cwd: testsDir }
-  );
+    shellQuote(path.join(testsDir, "csa_tests", "run_csa_tests.py")),
+    "--test-file",
+    shellQuote(uri.fsPath)
+  ].join(" ");
+  const execution = new vscode.ShellExecution(`make -s all && ${testCommand}`, { cwd: projectRoot });
 
   const task = new vscode.Task(
     { type: "apl", command: "runCsaModuleTest", file: uri.fsPath },
